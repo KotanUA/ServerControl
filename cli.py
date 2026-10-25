@@ -8,6 +8,8 @@ from colorama import Fore, Style, init
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+import sys
+import signal
 
 import actions
 import start_animation
@@ -68,12 +70,11 @@ def select_lxc_menu():
 
     choices = []
     for c in lxc:
-        # Показываем статус значком: 🟢 (running) / 🔴 (stopped)
-        status_icon = "[🟩]" if c["status"] == "running" else "[🟥]"
+        status_icon = "[\ueab2]" if c["status"] == "running" else "[\uea76]" # Значок статуса LXC-контейнера
         label = f"{status_icon} [{c['vmid']}] {c['name']}"
         choices.append(Choice(value=c["vmid"], name=label))
 
-    choices.append(Choice(value="exit", name="[🚪] Выход"))
+    choices.append(Choice(value="exit", name="[\uea76] Выход"))
 
     return inquirer.select(
         message="Выберите активный LXC:",
@@ -123,7 +124,7 @@ def main():
         # Если выбрали Выход или упал API
         if not vmid or vmid == "exit":
             print("Завершение работы.")
-            break
+            os.system("pkill -u $USER -x cool-retro-term")
 
         lxc_action_menu(vmid)
 
