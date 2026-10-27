@@ -7,8 +7,13 @@ from proxmoxer.core import ResourceException
 import subprocess
 import sys
 import shutil
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 
 load_dotenv()
+
+console = Console()
 
 proxmox = ProxmoxAPI(
     os.getenv("PROXMOX_HOST"), # Адресс хоста
@@ -24,8 +29,10 @@ PROXMOX_PASSWORD = os.getenv("PROXMOX_ADMIN_PASSWORD")
 lxc = proxmox.nodes("Kotan-Server").lxc.get() # Поиск всех LXC-контейнеров на ноде
 
 def lxc_restart(vmid):
-        proxmox.nodes("Kotan-Server").lxc(vmid).status.reboot.post() #перезапуск LXC по vmid
-        print(f"Контейнер {vmid} отправлен на перезагрузку. Ожидаем результат...")
+         #перезапуск LXC по vmid
+        with console.status("[bold cyan]Перезагружаю LXC...", spinner="dots"):
+            proxmox.nodes("Kotan-Server").lxc(vmid).status.reboot.post()
+            time.sleep(1)
 
         print ("----------------------------------") # Разделение вывода
         time.sleep(5)
